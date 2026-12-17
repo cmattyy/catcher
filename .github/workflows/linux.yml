@@ -1,0 +1,48 @@
+
+name: Linux Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Linux Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Retrieving latest commit
+        uses: actions/checkout@v5
+
+      - name: Setting up Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: latest
+          cache-dependency-path: lib.json
+
+      - name: Installing libraries
+        run: |
+          haxe -cp cli --run Lib
+
+          haxelib remove hxcpp || true
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git
+
+      - name: Rebuilding hxcpp
+        run: |
+          haxelib run lime rebuild hxcpp
+
+      - name: Building catcher
+        run: |
+          haxelib run lime build linux
+
+      - name: Uploading artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: catcher-linux
+          path: export/linux/bin/
+          if-no-files-found: error
+          retention-days: 7
