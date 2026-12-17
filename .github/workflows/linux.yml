@@ -21,7 +21,7 @@ jobs:
       - name: Setting up Haxe
         uses: krdlab/setup-haxe@v2
         with:
-          haxe-version: latest
+          haxe-version: 4.3.7
           cache-dependency-path: lib.json
 
       - name: Installing libraries
