@@ -1,4 +1,4 @@
 .vscode/
 export/
 /files/songs/*
-!/files/songs/.gitkeep
+!/files/songs/songs-go-here.txt
