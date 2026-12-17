@@ -1,0 +1,8 @@
+[
+    { "name": "openfl" },
+    { "name": "lime", "quiet": true },
+    { "name": "hxcpp" },
+    { "name": "flixel" },
+    { "name": "flixel-addons" },
+    { "name": "flixel-waveform" }
+]
