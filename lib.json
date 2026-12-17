@@ -4,5 +4,6 @@
     { "name": "hxcpp" },
     { "name": "flixel" },
     { "name": "flixel-addons" },
+    { "name": "flixel-ui" },
     { "name": "flixel-waveform" }
 ]
