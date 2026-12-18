@@ -356,7 +356,7 @@ class PlayState extends FlxState {
 			}
 
 			note.nextPoint++;
-			noteHit(note, judgment);
+			noteHit(note, judgment, left);
 		}
 
 		if (note.nextPoint >= holds.length) {
@@ -370,7 +370,7 @@ class PlayState extends FlxState {
 			noteMiss(note);
 	}
 
-	function noteHit(note:Note, judgment:JudgementType) {
+	function noteHit(note:Note, judgment:JudgementType, ?x:Float) {
 		if (combo < 0)
 			combo = 0;
 		combo++;
@@ -395,7 +395,7 @@ class PlayState extends FlxState {
 		if (note.hasHolds())
 			note.clipY = strum.y + strum.height / 2;
 
-		strum.noteHit(note);
+		strum.noteHit(note, x);
 
 		pulseText(comboText);
 		pulseText(ratingText);

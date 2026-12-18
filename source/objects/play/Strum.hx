@@ -75,7 +75,7 @@ class Strum extends FlxSprite {
 		super.destroy();
 	}
 
-	public function noteHit(note:Note) {
+	public function noteHit(note:Note, ?x:Float) {
 		FlxTween.cancelTweensOf(hitEffect);
 		FlxTween.cancelTweensOf(this);
 
@@ -101,7 +101,7 @@ class Strum extends FlxSprite {
 			ease: FlxEase.quadOut
 		});
 
-		particles.setPosition(note.x, y);
+		particles.setPosition(x ?? note.x, y);
 		particles.setSize(note.width, 0);
 		particles.color.set(judgeColor, judgeColor, judgeColor, judgeColor);
 		particles.start(true, 0, 20);
