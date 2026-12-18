@@ -1,17 +1,13 @@
 package;
 
 import backend.Conductor;
-import backend.Paths;
 import backend.plugins.FPSCounter;
 import backend.plugins.StateManager;
+import backend.providers.Database;
 import backend.utils.Callbacks.CallbackManager;
 import flixel.FlxG;
 import flixel.FlxGame;
-import flixel.FlxSprite;
-import flixel.system.FlxAssets;
 import openfl.display.Sprite;
-import states.PlayState;
-import states.SongSelectState;
 
 class Main extends Sprite {
 	public static var conductor:Conductor = new Conductor();
@@ -23,7 +19,7 @@ class Main extends Sprite {
 
 		// FlxAssets.FONT_DEFAULT = FlxAssets.FONT_DEBUGGER;
 		// FlxSprite.defaultAntialiasing = true;
-		var game = new FlxGame(1280, 720, SongSelectState);
+		var game = new FlxGame(1280, 720, states.MenuState, 60, 60, true);
 
 		FlxG.plugins.drawOnTop = true;
 		stateManager = FlxG.plugins.addPlugin(new StateManager());
@@ -37,5 +33,6 @@ class Main extends Sprite {
 
 		stateManager.init();
 		fpsCounter.init();
+		Database.init();
 	}
 }

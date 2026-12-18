@@ -3,26 +3,20 @@ package states;
 import backend.Assets;
 import backend.Paths;
 import backend.plugins.StateManager;
-import backend.shaders.BlurShader;
 import backend.utils.Callbacks;
-import backend.utils.SpriteUtils;
+import backend.utils.UIUtils;
 import backend.utils.Utils;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
+import flixel.addons.ui.FlxUIButton;
 import flixel.group.FlxSpriteGroup;
-import flixel.math.FlxMath;
 import flixel.math.FlxRect;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
-import objects.ui.UIColumn;
-import objects.ui.UIRow;
 import objects.ui.UIWrapper;
-import openfl.Lib;
-import sys.FileSystem;
-import sys.io.File;
 
 class SongSelectState extends FlxState {
 	public static var lastSelectedSong:String;
@@ -35,6 +29,8 @@ class SongSelectState extends FlxState {
 	var selected:SongItem;
 
 	var tipText:FlxText;
+
+	var noSongsUi:UIWrapper;
 
 	override public function create() {
 		super.create();
@@ -64,6 +60,18 @@ class SongSelectState extends FlxState {
 		tipText.y = FlxG.height - tipText.height - 20;
 		add(tipText);
 
+		if (songs.length == 0) {
+			var noSongText:FlxText = new FlxText(0, 0, -1, "No songs found, head to Browse menu to download songs.", 14);
+			var noSongButton:FlxUIButton = UIUtils.makeButton(100, "Browse songs", () -> StateManager.switchTo(() -> new BrowseState()));
+			noSongsUi = new UIWrapper();
+			noSongsUi.column(0, 10, {hAlign: CENTER}, () -> {
+				noSongsUi.item(noSongText);
+				noSongsUi.item(noSongButton);
+			});
+			noSongsUi.screenCenter();
+			add(noSongsUi);
+		}
+
 		if (lastSelectedSong != null) {
 			for (item in songItems) {
 				if (item.song.chart.name == lastSelectedSong) {
@@ -78,7 +86,8 @@ class SongSelectState extends FlxState {
 		super.update(elapsed);
 
 		tipText.text = selected == null ? "Select a song to preview." : 'Previewing: ${selected.song.chart.displayName} - Press again to play.';
-
+		if (FlxG.keys.justPressed.ESCAPE)
+			StateManager.switchTo(() -> new MenuState());
 		if (FlxG.keys.justPressed.ONE)
 			FlxG.switchState(() -> new TestState());
 	}

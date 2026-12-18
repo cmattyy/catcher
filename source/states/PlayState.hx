@@ -5,6 +5,7 @@ import backend.Conductor;
 import backend.Constants;
 import backend.Judgement;
 import backend.Paths;
+import backend.Preferences;
 import backend.types.Chart;
 import backend.utils.GameplayUtils;
 import backend.utils.Utils;
@@ -116,14 +117,16 @@ class PlayState extends FlxState {
 			background.screenCenter();
 		}
 
-		video = new Video();
-		video.onLoaded = () -> trace('video loaded');
-		video.onComplete = () -> trace("done");
-		video.load(Paths.video(songId), 8, 16, FlxG.width, FlxG.height, FIT);
-		video.screenCenter();
-		video.antialiasing = true;
-		video.alpha = 0.4;
-		add(video);
+		if (Preferences.data.videoBackgrounds ?? true) {
+			video = new Video();
+			video.onLoaded = () -> trace('video loaded');
+			video.onComplete = () -> trace("done");
+			video.load(Paths.video(songId), 8, 16, FlxG.width, FlxG.height, FIT);
+			video.screenCenter();
+			video.antialiasing = true;
+			video.alpha = 0.4;
+			add(video);
+		}
 
 		var strumline:FlxSprite = new FlxSprite(0, 0).makeGraphic(FlxG.width, 1);
 		strumline.alpha = 0.5;
@@ -234,8 +237,8 @@ class PlayState extends FlxState {
 
 		playing = true;
 
-		background.visible = false;
-		video.play();
+		background.visible = video == null;
+		video?.play();
 		FlxG.sound.music.play();
 	}
 
@@ -245,7 +248,7 @@ class PlayState extends FlxState {
 
 		playing = false;
 		paused = true;
-		video.pause();
+		video?.pause();
 		FlxG.sound.music.pause();
 
 		resyncGame();
