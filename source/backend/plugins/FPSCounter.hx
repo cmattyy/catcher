@@ -4,6 +4,7 @@ import backend.utils.Utils;
 import flixel.FlxBasic;
 import flixel.FlxCamera;
 import flixel.FlxG;
+import flixel.FlxSprite;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import haxe.Timer;
@@ -11,7 +12,11 @@ import openfl.system.System;
 
 class FPSCounter extends FlxBasic
 {
-    var text:FlxText;
+	var stats:FlxText;
+	var devLabel:FlxText;
+
+	var drawables:Array<FlxSprite> = [];
+
     var frames:Array<Float> = [];
     var timer:Float = 0;
 
@@ -19,9 +24,12 @@ class FPSCounter extends FlxBasic
 
     public function new() {
         super();
-        text = new FlxText(10, 10, 0, "", 8);
-        text.scrollFactor.set();
-        text.cameras = [overlayCamera];
+		stats = new FlxText(10, 10, -1, "", 8);
+		drawables.push(stats);
+
+		devLabel = new FlxText(0, 10, -1, '', 8);
+		devLabel.alpha = 0.2;
+		drawables.push(devLabel);
     }
     
     public function init() {
@@ -33,7 +41,9 @@ class FPSCounter extends FlxBasic
         overlayCamera = new FlxCamera();
         overlayCamera.bgColor = FlxColor.TRANSPARENT;
         FlxG.cameras.add(overlayCamera, false);
-        text.cameras = [overlayCamera];
+		for (obj in drawables) {
+			obj.cameras = [overlayCamera];
+		}
     }
 
     override public function update(elapsed:Float)
@@ -51,9 +61,11 @@ class FPSCounter extends FlxBasic
             var memory:Float = System.totalMemory / 1024 / 1024;
             var fps:Int = frames.length;
 
-            text.text = '$fps fps | ${Math.round(memory * 100) / 100} MB | ${Utils.getPlatform()} - ${Utils.getSystemName()}';
+			stats.text = '$fps fps | ${Math.round(memory * 100) / 100} MB | ${Utils.getPlatform()} - ${Utils.getSystemName()}';
             timer = 0;
         }
+		devLabel.text = 'catcher v${Game.VERSION} api ${Game.API_LEVEL}, this is a dev build and not final.';
+		devLabel.screenCenter(X);
     }
 
     override public function draw()
@@ -62,13 +74,16 @@ class FPSCounter extends FlxBasic
 
         frames.push(Timer.stamp());
 
-        text.draw();
+		for (obj in drawables) {
+			obj.draw();
+		}
     }
 
     override public function destroy()
     {
-        text.destroy();
-        text = null;
+		for (obj in drawables) {
+			obj.destroy();
+		}
         frames = null;
 
         super.destroy();
