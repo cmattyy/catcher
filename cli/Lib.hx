@@ -1,4 +1,4 @@
-package;
+package cli;
 
 import haxe.Json;
 import sys.FileSystem;
