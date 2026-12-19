@@ -1,6 +1,7 @@
 package;
 
 import backend.Conductor;
+import backend.CrashHandler;
 import backend.plugins.FPSCounter;
 import backend.plugins.StateManager;
 import backend.providers.Database;
@@ -8,6 +9,7 @@ import backend.utils.Callbacks.CallbackManager;
 import flixel.FlxG;
 import flixel.FlxGame;
 import openfl.display.Sprite;
+import states.CrashState;
 
 class Main extends Sprite {
 	public static var conductor:Conductor = new Conductor();
@@ -34,5 +36,7 @@ class Main extends Sprite {
 		stateManager.init();
 		fpsCounter.init();
 		Database.init();
+		CrashHandler.init();
+		CrashHandler.onCrash.add((info:CrashInfo) -> FlxG.switchState(() -> new CrashState(info)));
 	}
 }

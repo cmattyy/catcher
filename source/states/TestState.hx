@@ -1,6 +1,7 @@
 package states;
 
 import flixel.FlxG;
+import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.tweens.FlxEase;
 import objects.play.Curve;
@@ -25,4 +26,15 @@ class TestState extends FlxState
         add(note1);
         add(note2);
     }
+	override function update(elapsed:Float) {
+		super.update(elapsed);
+
+		if (FlxG.keys.justPressed.C)
+			crash();
+	}
+
+	function crash() {
+		var lmao:FlxSprite = null;
+		lmao.visible = true;
+	}
 }
