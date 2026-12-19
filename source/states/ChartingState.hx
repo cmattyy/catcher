@@ -60,7 +60,6 @@ class ChartingState extends FlxState {
 	var hitsoundButton:FlxUIButton;
 	var easeDropDown:FlxUIDropDownMenu;
 	var status:FlxText;
-	var statusTimer:Float = 0;
 
 	var chart:Chart;
 	var fileReference:FileReference;
@@ -183,7 +182,8 @@ class ChartingState extends FlxState {
 
 		buildMenu();
 
-		status = new FlxText(Constants.CHARTING_MENU_X, Constants.CHARTING_MENU_Y + Constants.CHARTING_MENU_HEIGHT + 30, Constants.CHARTING_MENU_WIDTH, "", 8);
+		status = new FlxText(0, 0, -1, "", 8);
+		status.alignment = RIGHT;
 		status.scrollFactor.set();
 		add(status);
 
@@ -528,17 +528,18 @@ class ChartingState extends FlxState {
 	}
 
 	function updateStatus(elapsed:Float) {
-		statusTimer += elapsed;
-		if (statusTimer < 0.1)
-			return;
-
-		statusTimer = 0;
-
-		status.text = 'step ${curStep()} / $gridSteps  |  ${Std.int(Conductor.instance.time)} ms\n'
-			+ 'hover lane $hoverLane  step $hoverStep\n'
-			+ 'notes ${chart.notes.length}  selected ${selected.length}\n'
-			+ 'zoom ${FlxMath.roundDecimal(zoom, 2)}  undo ${undoStack.length}  redo ${redoStack.length}'
-			+ (FlxG.sound.music == null ? "\nno audio loaded" : "");
+		status.text = ''
+			+ "-- song info --\n"
+			+ 'id: ${chart.name}\n'
+			+ 'display name: ${chart.displayName}\n'
+			+ 'artist: ${chart.metadata.artist}\n'
+			+ 'charter: ${chart.metadata.charter}\n'
+			+ 'bpm: ${chart.bpm}\n\n'
+			+ '-- editor --\n'
+			+ '${Utils.formatTime(Conductor.instance.time)} / ${Utils.formatTime(FlxG.sound.music.length)}\n'
+			+ 'beat ${Conductor.instance.beats} | step ${Conductor.instance.steps}\n'
+			+ '';
+		status.setPosition(FlxG.width - Constants.CHARTING_MENU_X - status.width, Constants.CHARTING_MENU_Y);
 	}
 
 	function layout() {

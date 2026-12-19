@@ -9,6 +9,7 @@ class Utils {
 	static var _oldMuteKeys:Array<FlxKey> = [];
 	static var _oldVolumeUpKeys:Array<FlxKey> = [];
 	static var _oldVolumeDownKeys:Array<FlxKey> = [];
+
 	public static function mouseLock(active:Bool) {
 		FlxG.mouse.visible = !active;
 		Lib.application.window.mouseLock = active;
@@ -27,8 +28,6 @@ class Utils {
 			FlxG.sound.volumeUpKeys = null;
 			FlxG.sound.volumeDownKeys = null;
 		}
-
-
 	}
 
 	public static function getPlatform():String {
@@ -45,7 +44,18 @@ class Utils {
 		#end
 	}
 
-    public static function getSystemName():String {
-        return System.platformLabel;
-    }
+	public static function getSystemName():String {
+		return System.platformLabel;
+	}
+	public static function formatTime(ms:Float):String {
+		var time:Int = Std.int(ms / 1000);
+		var seconds = time % 60;
+		var minutes = Std.int(time / 60) % 60;
+		var hours = Std.int(time / 3600);
+
+		if (hours > 0)
+			return '$hours:${StringTools.lpad('$minutes', '0', 2)}:${StringTools.lpad('$seconds', '0', 2)}';
+
+		return '$minutes:${StringTools.lpad('$seconds', '0', 2)}';
+	}
 }
