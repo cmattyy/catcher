@@ -10,21 +10,26 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.FlxState;
 import flixel.addons.ui.FlxUIButton;
+import flixel.group.FlxGroup;
 import flixel.group.FlxSpriteGroup;
 import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import objects.Checkerboard;
 import objects.ui.UIWrapper;
-import states.settings.SettingsState.SettingItem;
 import sys.FileSystem;
 
 class BrowseState extends FlxState {
 	static inline var DEFAULT_TIP:String = 'Escape: back';
 	static inline var LIST_Y:Int = 110;
+	static inline var LIST_BOTTOM:Int = 60;
+	static inline var FADE_SIZE:Int = 30;
 
 	var headerUi:UIWrapper;
 	var tabTexts:Array<FlxText> = [];
+	var listLayer:FlxGroup = new FlxGroup();
 	var itemsUi:UIWrapper;
+	var items:Array<BrowseItem> = [];
 
 	var tasks:Map<String, DownloadTask> = [];
 
@@ -39,10 +44,8 @@ class BrowseState extends FlxState {
 		Utils.mouseLock(false);
 		Utils.setVolumeControl(true);
 
-		var headerBg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, LIST_Y - 10, FlxColor.BLACK);
-		var footerBg:FlxSprite = new FlxSprite(0, FlxG.height - 50).makeGraphic(FlxG.width, 50, FlxColor.BLACK);
-		add(headerBg);
-		add(footerBg);
+		add(new Checkerboard());
+		add(listLayer);
 
 		headerUi = new UIWrapper(60, 40);
 		headerUi.row(30, () -> {
@@ -87,10 +90,24 @@ class BrowseState extends FlxState {
 
 		if (itemsUi != null && FlxG.mouse.wheel != 0)
 			scroll(FlxG.mouse.wheel * 40);
+		updateFade();
+	}
+
+	function updateFade() {
+		var bottomLimit:Float = FlxG.height - LIST_BOTTOM;
+
+		for (item in items) {
+			var topFade:Float = (item.y - (LIST_Y - FADE_SIZE)) / FADE_SIZE;
+			var bottomFade:Float = (bottomLimit - (item.y + item.height)) / FADE_SIZE + 1;
+			var fade:Float = FlxMath.bound(Math.min(topFade, bottomFade), 0, 1);
+
+			item.setFade(fade);
+			item.active = fade > 0.5;
+		}
 	}
 
 	function scroll(amount:Float) {
-		var minY:Float = Math.min(LIST_Y, FlxG.height - 60 - itemsUi.height);
+		var minY:Float = Math.min(LIST_Y, FlxG.height - LIST_BOTTOM - itemsUi.height);
 
 		itemsUi.y = FlxMath.bound(itemsUi.y + amount, minY, LIST_Y);
 		itemsUi.refresh();
@@ -125,11 +142,14 @@ class BrowseState extends FlxState {
 			for (index => chart in charts) {
 				var songId:String = provider.songs[index];
 				var installed:Bool = FileSystem.exists(Paths.song(songId));
+				var item:BrowseItem = new BrowseItem(songId, chart, installed, item -> toggleDownload(item, provider));
 
-				itemsUi.item(new BrowseItem(songId, chart, installed, item -> toggleDownload(item, provider)));
+				items.push(itemsUi.item(item));
 			}
 		});
-		insert(0, itemsUi);
+		listLayer.add(itemsUi);
+
+		updateFade();
 	}
 
 	function clearItems() {
@@ -137,11 +157,12 @@ class BrowseState extends FlxState {
 			task.cancel();
 
 		tasks.clear();
+		items = [];
 
 		if (itemsUi == null)
 			return;
 
-		remove(itemsUi);
+		listLayer.remove(itemsUi);
 		itemsUi.destroy();
 		itemsUi = null;
 	}
@@ -204,6 +225,8 @@ class BrowseItem extends FlxSpriteGroup {
 	var infoText:FlxText;
 	var button:FlxUIButton;
 
+	var fade:Float = 1;
+
 	public function new(songId:String, chart:Chart, installed:Bool, onPress:BrowseItem->Void) {
 		super();
 
@@ -241,7 +264,16 @@ class BrowseItem extends FlxSpriteGroup {
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
-		bg.alpha = FlxG.mouse.overlaps(this) ? 0.16 : 0.08;
+		bg.alpha = (FlxG.mouse.overlaps(this) ? 0.16 : 0.08) * fade;
+	}
+
+	public function setFade(value:Float) {
+		fade = value;
+
+		nameText.alpha = fade;
+		infoText.alpha = fade;
+		button.alpha = (installed ? 0.5 : 1) * fade;
+		bg.alpha = 0.08 * fade;
 	}
 
 	public function setStatus(text:String) {
@@ -252,6 +284,6 @@ class BrowseItem extends FlxSpriteGroup {
 		installed = true;
 		downloading = false;
 		setStatus('Downloaded');
-		button.alpha = 0.5;
+		setFade(fade);
 	}
 }

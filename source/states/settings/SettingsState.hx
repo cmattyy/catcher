@@ -15,6 +15,7 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
+import objects.Checkerboard;
 import objects.ui.UIWrapper;
 import states.MenuState;
 
@@ -103,6 +104,8 @@ class SettingsState extends FlxState {
 				]
 			}
 		];
+
+		add(new Checkerboard());
 
 		tabUi = new UIWrapper(60, 40);
 		tabUi.row(30, () -> {

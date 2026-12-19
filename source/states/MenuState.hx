@@ -8,6 +8,7 @@ import flixel.FlxState;
 import flixel.math.FlxMath;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import objects.Checkerboard;
 
 typedef MenuOptions = {
 	label:String,
@@ -34,6 +35,8 @@ class MenuState extends FlxState {
 			{label: "Settings", callback: openSettings},
 			{label: "Exit", callback: exitGame},
 		];
+
+		add(new Checkerboard());
 
 		highlightSprite = new FlxSprite().makeGraphic(12, 1);
 		highlightSprite.origin.set();

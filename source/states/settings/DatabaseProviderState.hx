@@ -11,6 +11,7 @@ import flixel.group.FlxSpriteGroup;
 import flixel.text.FlxInputText;
 import flixel.text.FlxText;
 import flixel.util.FlxColor;
+import objects.Checkerboard;
 import objects.ui.UIWrapper;
 import states.settings.SettingsState.SettingItem;
 import substates.DialogSubstate;
@@ -33,6 +34,8 @@ class DatabaseProviderState extends FlxState {
 
 		Utils.mouseLock(false);
 		Utils.setVolumeControl(true);
+
+		add(new Checkerboard());
 
 		headerUi = new UIWrapper(60, 40);
 		headerUi.row(30, 0, {vAlign: CENTER}, () -> {

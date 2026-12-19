@@ -16,11 +16,13 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
+import objects.Checkerboard;
 import objects.ui.UIWrapper;
 
 class SongSelectState extends FlxState {
 	public static var lastSelectedSong:String;
 
+	var checkerboardBg:Checkerboard;
 	var background:FlxSprite;
 	var songs:Array<Song> = [];
 	var songItems:Array<SongItem> = [];
@@ -38,6 +40,9 @@ class SongSelectState extends FlxState {
 		Utils.mouseLock(false);
 
 		songs = Paths.getAvailableSongs();
+
+		checkerboardBg = new Checkerboard();
+		add(checkerboardBg);
 
 		background = new FlxSprite().makeGraphic(FlxG.width, FlxG.height);
 		background.alpha = 0.4;
@@ -86,8 +91,11 @@ class SongSelectState extends FlxState {
 		super.update(elapsed);
 
 		tipText.text = selected == null ? "Select a song to preview." : 'Previewing: ${selected.song.chart.displayName} - Press again to play.';
+		checkerboardBg.visible = selected == null;
+
 		if (FlxG.keys.justPressed.ESCAPE)
 			StateManager.switchTo(() -> new MenuState());
+
 		if (FlxG.keys.justPressed.ONE)
 			FlxG.switchState(() -> new TestState());
 	}
