@@ -293,18 +293,27 @@ class SettingItem extends FlxSpriteGroup {
 	}
 
 	function getValue():Dynamic {
+		if (child.saveField == null)
+			return child.defaultValue;
+
 		return Reflect.field(Preferences.data, child.saveField) ?? child.defaultValue;
 	}
 
+
 	function save(value:Dynamic) {
-		Reflect.setField(Preferences.data, child.saveField, value);
-		Preferences.save();
+		if (child.saveField != null) {
+			Reflect.setField(Preferences.data, child.saveField, value);
+			Preferences.save();
+		}
 
 		if (child.callback != null)
 			child.callback(value);
 	}
 
 	function refreshValue() {
+		if (child.type == BUTTON)
+			return;
+
 		if (child.type == BOOL) {
 			toggle.label.text = getValue() == true ? 'ON' : 'OFF';
 			return;
