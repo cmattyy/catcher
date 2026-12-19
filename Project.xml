@@ -4,7 +4,7 @@
 
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="catcher" file="catcher" main="Main" version="0.0.1" company="HaxeFlixel" />
+	<app title="catcher" file="catcher" main="Main" version="0.2.0" company="corecathx" />
 
 	<!--The flixel preloader is not accurate in Chrome. You can use it regularly if you embed the swf into a html file
 		or you can set the actual size of your file manually at "FlxPreloaderBase-onUpdate-bytesTotal"-->
@@ -56,7 +56,7 @@
 	<haxedef name="HXCPP_STACK_LINE" />
 	<haxedef name="HXCPP_STACK_TRACE" />
 	<haxedef name="openfl-enable-handle-error" />
-	
+
 	<!--Remove the legacy health system-->
 	<haxedef name="FLX_NO_HEALTH" />
 
